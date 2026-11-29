@@ -47,6 +47,9 @@ export default function TourGift() {
             </span>
             <span className="marta-line">to tour our homes</span>
           </h1>
+          <p className="marta-lead marta-who">
+            New Creation Living provides sober living homes for men in recovery from substance abuse.
+          </p>
           <p className="marta-lead">
             Come see the house. Leave with a $20 MARTA card, a $20 Gift Card for Gas, or a package kit.
           </p>

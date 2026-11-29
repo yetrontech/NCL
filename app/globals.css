@@ -5864,6 +5864,10 @@
       line-height: 1.45;
     }
 
+    .marta-lead.marta-who {
+      margin-bottom: 10px;
+    }
+
     .marta-ticket {
       position: relative;
       display: grid;
