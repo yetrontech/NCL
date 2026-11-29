@@ -70,7 +70,7 @@ function OfferOneBody({ bedsRemaining }: { bedsRemaining: number | null }) {
           <h1>{marked(withDate(copy("offer1.headline")))}</h1>
           {copy("offer1.package").trim() ? <p className="offer2-package">{copy("offer1.package")}</p> : null}
           {copy("offer1.until").trim() ? <p className="offer2-package">{marked(withDate(copy("offer1.until")))}</p> : null}
-          <TrackedLink href="/quickeval/check" click="offer_fit" className="guide-offer-cta offer2-fit">
+          <TrackedLink href="/apply" click="offer_fit" className="guide-offer-cta offer2-fit">
             {copy("offer1.cta")}
           </TrackedLink>
           {paragraphs.map((paragraph) => (

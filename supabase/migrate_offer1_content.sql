@@ -118,7 +118,7 @@ values
   ),
   (
     'offer1.cta',
-    'See if you''re a good fit',
+    'Apply now',
     'Offer 1',
     'Button',
     'text',

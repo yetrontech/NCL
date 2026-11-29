@@ -1350,7 +1350,7 @@ export const SITE_CONTENT_FIELDS: SiteContentField[] = [
     section: "Offer 1",
     label: "Button",
     type: "text",
-    defaultValue: "See if you're a good fit",
+    defaultValue: "Apply now",
   },
 ];
 
