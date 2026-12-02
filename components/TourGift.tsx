@@ -1,36 +1,63 @@
+"use client";
+
 import Link from "next/link";
+import type { ReactNode } from "react";
 import BrandLogo from "@/components/BrandLogo";
 import MartaArrow from "@/components/MartaArrow";
 import OfferCorners from "@/components/OfferCorners";
-import { TOUR_REWARDS } from "@/lib/quick-eval";
+import { SiteContentProvider, useCopy, useCopyList } from "@/components/SiteContentProvider";
+import type { SiteContentMap } from "@/lib/site-content";
 
-const STEPS = [
-  { n: "01", title: "Request a tour", body: "Request a tour. It takes less than a minute." },
-  { n: "02", title: "Tour Scheduling", body: "Once approved, we will call/email with tour date and time." },
-  {
-    n: "03",
-    title: "Leave",
-    body: "Leave with a $20 MARTA card, a $20 Gift Card for Gas, or a package kit.",
-  },
-] as const;
+function emphasis(value: string): ReactNode[] {
+  return value.split(/(\*[^*]+\*)/g).map((part, index) => {
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return <em key={index}>{part.slice(1, -1)}</em>;
+    }
+    return part;
+  });
+}
 
-const OFFERS = [
-  "Furnished Room with Personalized Access",
-  "Water, Gas & Electricity",
-  "Wifi & Laundry Included",
-  "High-End Finishes & High Standard of Living",
-  "Sober & Drug-Free Environment",
-  "Access to Public Transportation",
-  "Community Support",
-  "Employment Assistance",
-  "Benefits Navigation",
-  "Community Connections",
-  "On-Site Management and More!",
-] as const;
+function withPhone(value: string): ReactNode[] {
+  return value.split(/(\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})/g).map((part, index) => {
+    const digits = part.replace(/\D/g, "");
+    if (digits.length !== 10 && !(digits.length === 11 && digits.startsWith("1"))) return part;
+    const href = digits.length === 10 ? `tel:+1${digits}` : `tel:+${digits}`;
+    return (
+      <a key={index} href={href}>
+        {part}
+      </a>
+    );
+  });
+}
 
-const OFFER_ROWS = [OFFERS.slice(0, 6), OFFERS.slice(6)] as const;
+function blocks(value: string) {
+  return value
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) => {
+      const lines = block
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      return { title: lines[0] || "", body: lines.slice(1).join(" ") };
+    })
+    .filter((block) => block.title);
+}
 
-export default function TourGift() {
+function TourGiftBody() {
+  const copy = useCopy();
+  const list = useCopyList();
+  const headline = copy("tourgift.headline")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const gifts = list("tourgift.gifts");
+  const steps = blocks(copy("tourgift.steps"));
+  const includes = list("tourgift.includes");
+  const midpoint = Math.ceil(includes.length / 2);
+  const includeRows = [includes.slice(0, midpoint), includes.slice(midpoint)].filter((row) => row.length > 0);
+
   return (
     <div className="guide-page offer2-page has-corners marta-page">
       <OfferCorners />
@@ -40,71 +67,84 @@ export default function TourGift() {
         </Link>
 
         <article className="marta-ad">
-          <p className="marta-kicker">Free tour gift</p>
-          <h1>
-            <span className="marta-line">
-              We&apos;ll <em>pay you</em>
-            </span>
-            <span className="marta-line">to tour our homes</span>
-          </h1>
-          <p className="marta-lead marta-who">
-            New Creation Living provides sober living homes for men in recovery from substance abuse.
-          </p>
-          <p className="marta-lead">
-            Come see the house. Leave with a $20 MARTA card, a $20 Gift Card for Gas, or a package kit.
-          </p>
+          {copy("tourgift.kicker").trim() ? <p className="marta-kicker">{copy("tourgift.kicker")}</p> : null}
+          {headline.length ? (
+            <h1>
+              {headline.map((line) => (
+                <span className="marta-line" key={line}>
+                  {emphasis(line)}
+                </span>
+              ))}
+            </h1>
+          ) : null}
+          {copy("tourgift.who").trim() ? <p className="marta-lead marta-who">{copy("tourgift.who")}</p> : null}
+          {copy("tourgift.lead").trim() ? <p className="marta-lead">{copy("tourgift.lead")}</p> : null}
 
-          <div className="marta-ticket">
-            <div>
-              <span>Pick one</span>
-              <ul className="marta-gifts">
-                {TOUR_REWARDS.map((gift) => (
-                  <li key={gift}>{gift}</li>
-                ))}
-              </ul>
+          {gifts.length ? (
+            <div className="marta-ticket">
+              <div>
+                {copy("tourgift.pick").trim() ? <span>{copy("tourgift.pick")}</span> : null}
+                <ul className="marta-gifts">
+                  {gifts.map((gift) => (
+                    <li key={gift}>{gift}</li>
+                  ))}
+                </ul>
+              </div>
+              <p>
+                {copy("tourgift.stamp").trim() ? <span className="marta-stamp">{copy("tourgift.stamp")}</span> : null}
+                {copy("tourgift.stamp_note")}
+              </p>
             </div>
-            <p>
-              <span className="marta-stamp">Free</span>
-              Yours when you tour
-            </p>
-          </div>
+          ) : null}
 
           <Link href="/tour-eval" className="guide-offer-cta marta-cta">
-            Claim my tour gift
+            {copy("tourgift.cta").trim() || "Claim my tour gift"}
           </Link>
-          <p className="marta-aside">No lease. No deposit. You are only coming to look.</p>
+          {copy("tourgift.aside").trim() ? <p className="marta-aside">{copy("tourgift.aside")}</p> : null}
 
-          <ol className="marta-steps">
-            {STEPS.map((step) => (
-              <li key={step.n}>
-                <span>{step.n}</span>
-                <strong className={step.n === "01" ? "marta-from" : undefined}>{step.title}</strong>
-                <p>{step.body}</p>
-              </li>
-            ))}
-          </ol>
+          {steps.length ? (
+            <ol className="marta-steps">
+              {steps.map((step, index) => (
+                <li key={step.title}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <strong className={index === 0 ? "marta-from" : undefined}>{step.title}</strong>
+                  {step.body ? <p>{step.body}</p> : null}
+                </li>
+              ))}
+            </ol>
+          ) : null}
           <MartaArrow />
 
-          <div className="marta-offers" aria-label="What the home includes">
-            {OFFER_ROWS.map((row, rowIndex) => (
-              <div className="marta-offer-row" key={row[0]}>
-                <div className={rowIndex === 0 ? "marta-offer-track scroll-left" : "marta-offer-track scroll-right"}>
-                  {[...row, ...row].map((item, index) => (
-                    <span key={`${item}-${index}`} aria-hidden={index >= row.length}>
-                      <em aria-hidden="true">✓</em>
-                      {item}
-                    </span>
-                  ))}
+          {includeRows.length ? (
+            <div className="marta-offers" aria-label="What the home includes">
+              {includeRows.map((row, rowIndex) => (
+                <div className="marta-offer-row" key={row[0]}>
+                  <div className={rowIndex === 0 ? "marta-offer-track scroll-left" : "marta-offer-track scroll-right"}>
+                    {[...row, ...row].map((item, index) => (
+                      <span key={`${item}-${index}`} aria-hidden={index >= row.length}>
+                        <em aria-hidden="true">✓</em>
+                        {item}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : null}
 
-          <p className="marta-home">
-            One gift per person who completes a tour. Call <a href="tel:+14047312371">(404) 731-2371</a>.
-          </p>
+          {copy("tourgift.fine_print").trim() ? (
+            <p className="marta-home">{withPhone(copy("tourgift.fine_print"))}</p>
+          ) : null}
         </article>
       </div>
     </div>
+  );
+}
+
+export default function TourGift({ content }: { content: SiteContentMap }) {
+  return (
+    <SiteContentProvider content={content}>
+      <TourGiftBody />
+    </SiteContentProvider>
   );
 }
