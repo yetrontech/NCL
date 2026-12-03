@@ -1067,3 +1067,65 @@ export async function notifyNewSubmission(payload: NotificationPayload): Promise
     }
   }
 }
+
+/** Pushes the assigned house manager when a tour is booked on the website. */
+export async function notifyAssignedManagerVisit(opts: {
+  managerId: string;
+  kind: "tour" | "move_in";
+  personName: string;
+  houseName?: string | null;
+  whenLabel: string;
+  ackId?: string | null;
+}): Promise<void> {
+  const managerId = (opts.managerId || "").trim();
+  if (!managerId) return;
+
+  let tokens: string[] = [];
+  try {
+    const { getSupabaseAdmin } = await import("@/lib/supabase-admin");
+    const { data, error } = await getSupabaseAdmin()
+      .from("house_push_tokens")
+      .select("expo_token")
+      .eq("profile_id", managerId);
+    if (error) {
+      console.warn("Manager visit push tokens failed:", error.message);
+      return;
+    }
+    tokens = (data || [])
+      .map((row) => row.expo_token)
+      .filter((token): token is string => typeof token === "string" && EXPO_PUSH_TOKEN.test(token));
+  } catch (err) {
+    console.warn("Manager visit push skipped:", err instanceof Error ? err.message : err);
+    return;
+  }
+  if (tokens.length === 0) return;
+
+  const title = opts.kind === "tour" ? "Tour scheduled" : "Move-in scheduled";
+  const place = opts.houseName ? ` at ${opts.houseName}` : "";
+  const body = `${opts.personName}${place} — ${opts.whenLabel}. Open Updates and tap I acknowledge.`;
+  const messages = tokens.map((to) => ({
+    to,
+    sound: "default",
+    channelId: "inbox",
+    title,
+    body,
+    data: {
+      kind: "visit",
+      ...(opts.ackId ? { id: opts.ackId } : {}),
+    },
+  }));
+
+  const response = await fetch("https://exp.host/--/api/v2/push/send", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Accept-encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(messages),
+  });
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Expo push failed (${response.status}): ${errorText}`);
+  }
+}

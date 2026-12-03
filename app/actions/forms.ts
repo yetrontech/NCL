@@ -2,7 +2,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { scoreApplication, scoreReferral } from "@/lib/favorability-score";
-import { notifyNewSubmission } from "@/lib/notify";
+import { notifyAssignedManagerVisit, notifyNewSubmission } from "@/lib/notify";
 import {
   APPLYING_FOR_OPTIONS,
   APPLYING_WITH_DEPENDANTS,
@@ -853,8 +853,12 @@ export async function submitTourRequest(formData: FormData): Promise<FormActionR
       ok?: boolean;
       error?: string;
       id?: string;
-      houseName?: string;
+      houseName?: string | null;
+      managerId?: string | null;
       managerEmail?: string | null;
+      personName?: string | null;
+      ackId?: string | null;
+      startsAt?: string | null;
     } | null;
     if (!row?.ok) {
       return { ok: false, error: row?.error || "Could not book that tour." };
@@ -880,6 +884,21 @@ export async function submitTourRequest(formData: FormData): Promise<FormActionR
         "Tour gift": tour_gift || undefined,
       },
     });
+
+    if (typeof row.managerId === "string" && row.managerId) {
+      try {
+        await notifyAssignedManagerVisit({
+          managerId: row.managerId,
+          kind: "tour",
+          personName: row.personName || `${first_name} ${last_name}`.trim(),
+          houseName: row.houseName,
+          whenLabel: `${preferred_date} ${timeLabel}`,
+          ackId: typeof row.ackId === "string" ? row.ackId : null,
+        });
+      } catch (err) {
+        console.error("Manager tour push failed:", err);
+      }
+    }
 
     return { ok: true, id: typeof row.id === "string" ? row.id : undefined };
   } catch (err) {
