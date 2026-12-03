@@ -40,7 +40,7 @@ values
     'offer1.until',
     'This offer is only until the end of the month. Only until {date}.',
     'Landing pages',
-    'Deadline line. {date} becomes the last day of next month.',
+    'Deadline line. {date} becomes the last day of this month.',
     'text',
     904
   ),
@@ -112,7 +112,7 @@ values
     'offer1.sale',
     'Only you will know. *New location sale with limited space. Only until {date}.*',
     'Landing pages',
-    'Last line. {date} becomes the last day of next month. *asterisks* stand out.',
+    'Last line. {date} becomes the last day of this month. *asterisks* stand out.',
     'textarea',
     913
   ),

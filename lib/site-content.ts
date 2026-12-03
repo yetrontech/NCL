@@ -1255,7 +1255,7 @@ export const SITE_CONTENT_FIELDS: SiteContentField[] = [
   {
     key: "offer1.until",
     section: "Landing pages",
-    label: "Offer 1 — Deadline line. {date} becomes the last day of next month.",
+    label: "Offer 1 — Deadline line. {date} becomes the last day of this month.",
     type: "text",
     defaultValue: "This offer is only until the end of the month. Only until {date}.",
   },
@@ -1341,7 +1341,7 @@ export const SITE_CONTENT_FIELDS: SiteContentField[] = [
   {
     key: "offer1.sale",
     section: "Landing pages",
-    label: "Offer 1 — Last line. {date} becomes the last day of next month. *asterisks* stand out.",
+    label: "Offer 1 — Last line. {date} becomes the last day of this month. *asterisks* stand out.",
     type: "textarea",
     defaultValue: "Only you will know. *New location sale with limited space. Only until {date}.*",
   },

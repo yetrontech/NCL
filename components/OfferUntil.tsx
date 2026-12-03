@@ -10,7 +10,7 @@ function ordinal(day: number): string {
 }
 
 export function offerDeadline(now = new Date()): string {
-  const end = new Date(now.getFullYear(), now.getMonth() + 2, 0);
+  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   const month = end.toLocaleDateString("en-US", { month: "long" });
   return `${month} ${ordinal(end.getDate())}`;
 }
