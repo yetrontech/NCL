@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { submitApplication } from "@/app/actions/forms";
+import { useCopy } from "@/components/SiteContentProvider";
 import { trackGoogleAdsContactConversion } from "@/lib/google-ads";
 import { trackMetaSubmitApplication } from "@/lib/meta-pixel";
 import {
@@ -108,7 +109,9 @@ function payDaysFromValue(value: string): number[] {
 const MONTH_DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
 
 export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
+  const copy = useCopy();
   const [step, setStep] = useState(0);
+  const [ack, setAck] = useState(false);
   const [data, setData] = useState({ ...initial, promo_code: cleanPromoCode(promoCode) });
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
@@ -123,6 +126,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
 
   function validateStep(): string | null {
     if (step === 0) {
+      if (!ack) return "Please acknowledge the housing statement.";
       if (!data.first_name || !data.last_name || !data.phone || !data.email || !data.gender || !data.date_of_birth) {
         return "Please complete all fields on this step.";
       }
@@ -323,14 +327,21 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
         {step === 0 && (
           <>
             <div className="field onboarding-callout" style={{ borderColor: "var(--gold)" }}>
-              <p>
-                We have systems to verify all information. Applicants who enter inaccurate or
-                false information will automatically be denied and blocked.
-              </p>
+              <p>{copy("apply.verify")}</p>
             </div>
+            <label className="field" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+              <input
+                type="checkbox"
+                checked={ack}
+                onChange={(event) => setAck(event.target.checked)}
+                required
+                style={{ marginTop: 4 }}
+              />
+              <span>{copy("apply.ack")}</span>
+            </label>
             <div className="field-row">
               <div className="field">
-                <label htmlFor="first_name">First name</label>
+                <label htmlFor="first_name">{copy("apply.first_name")}</label>
                 <input
                   id="first_name"
                   required
@@ -339,7 +350,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
                 />
               </div>
               <div className="field">
-                <label htmlFor="last_name">Last name</label>
+                <label htmlFor="last_name">{copy("apply.last_name")}</label>
                 <input
                   id="last_name"
                   required
@@ -350,7 +361,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             </div>
             <div className="field-row">
               <div className="field">
-                <label htmlFor="phone">Phone number</label>
+                <label htmlFor="phone">{copy("apply.phone")}</label>
                 <input
                   id="phone"
                   type="tel"
@@ -360,7 +371,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
                 />
               </div>
               <div className="field">
-                <label htmlFor="email">Email address</label>
+                <label htmlFor="email">{copy("apply.email")}</label>
                 <input
                   id="email"
                   type="text"
@@ -372,7 +383,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             </div>
             <div className="field-row">
               <div className="field">
-                <label htmlFor="date_of_birth">Date of birth</label>
+                <label htmlFor="date_of_birth">{copy("apply.dob")}</label>
                 <input
                   id="date_of_birth"
                   type="date"
@@ -382,7 +393,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
                 />
               </div>
               <div className="field">
-                <label htmlFor="gender">Gender</label>
+                <label htmlFor="gender">{copy("apply.gender")}</label>
                 <select
                   id="gender"
                   required
@@ -394,12 +405,12 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
                     <option key={option}>{option}</option>
                   ))}
                 </select>
-                <p className="male-only-note">We are accepting only male applicants.</p>
+                <p className="male-only-note">{copy("apply.male_only")}</p>
               </div>
             </div>
             {data.gender === "Female" ? (
               <div className="field onboarding-callout" style={{ borderColor: "var(--gold)" }}>
-                <p>Unfortunately we aren&apos;t the best fit for you.</p>
+                <p>{copy("apply.not_fit")}</p>
               </div>
             ) : null}
           </>
@@ -408,7 +419,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
         {step === 1 && (
           <>
             <div className="field">
-              <label htmlFor="how_heard">How did you hear about us?</label>
+              <label htmlFor="how_heard">{copy("apply.how_heard")}</label>
               <select
                 id="how_heard"
                 required
@@ -428,7 +439,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             </div>
             {data.how_heard === "Other" && (
               <div className="field">
-                <label htmlFor="how_heard_other">Please tell us how you heard about us</label>
+                <label htmlFor="how_heard_other">{copy("apply.how_heard_other")}</label>
                 <input
                   id="how_heard_other"
                   required
@@ -439,7 +450,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
               </div>
             )}
             <div className="field">
-              <label htmlFor="promo_code">Promo code (optional)</label>
+              <label htmlFor="promo_code">{copy("apply.promo")}</label>
               <input
                 id="promo_code"
                 value={data.promo_code}
@@ -448,10 +459,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
               />
             </div>
             <div className="field">
-              <label htmlFor="referring_party_info">
-                If this is a referral, please state the referring party, phone number, and
-                organization. (Type N/A if none)
-              </label>
+              <label htmlFor="referring_party_info">{copy("apply.referral")}</label>
               <textarea
                 id="referring_party_info"
                 rows={3}
@@ -461,9 +469,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
               />
             </div>
             <div className="field">
-              <label htmlFor="situation_explanation">
-                Please give us a quick explanation of your current situation
-              </label>
+              <label htmlFor="situation_explanation">{copy("apply.situation")}</label>
               <textarea
                 id="situation_explanation"
                 rows={4}
@@ -474,7 +480,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             </div>
             <RadioGroup
               name="benefit_type"
-              label="Income Type"
+              label={copy("apply.income_type")}
               options={BENEFIT_OPTIONS}
               value={data.benefit_type}
               onChange={(v) => {
@@ -486,7 +492,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             />
             {data.benefit_type === "Other" && (
               <div className="field">
-                <label htmlFor="income_source">How are you receiving income?</label>
+                <label htmlFor="income_source">{copy("apply.income_other")}</label>
                 <input
                   id="income_source"
                   required
@@ -496,9 +502,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
               </div>
             )}
             <div className="field">
-              <label htmlFor="monthly_benefit_amount">
-                How much are you receiving from your Income monthly?
-              </label>
+              <label htmlFor="monthly_benefit_amount">{copy("apply.monthly")}</label>
               <input
                 id="monthly_benefit_amount"
                 required
@@ -508,8 +512,8 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
               />
             </div>
             <div className="field">
-              <label>Which days of the month do you get paid?</label>
-              <p className="field-hint">Tap every payday. Pick at least one.</p>
+              <label>{copy("apply.pay_days")}</label>
+              <p className="field-hint">{copy("apply.pay_days_hint")}</p>
               <div className="pay-day-grid">
                 {MONTH_DAYS.map((day) => {
                   const selected = payDaysFromValue(data.pay_days).includes(day);
@@ -536,7 +540,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             {["SSI", "SSDI", "Social Security", "Job"].includes(data.benefit_type) && (
               <RadioGroup
                 name="medicare_medicaid"
-                label="Do you have Medicare or Medicaid?"
+                label={copy("apply.medicare")}
                 options={YES_NO}
                 value={data.medicare_medicaid}
                 onChange={(v) => setField("medicare_medicaid", v)}
@@ -544,7 +548,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             )}
             {data.benefit_type === "Job" && (
               <div className="field">
-                <label htmlFor="work_insurance">What work insurance are you receiving?</label>
+                <label htmlFor="work_insurance">{copy("apply.work_insurance")}</label>
                 <p className="field-hint">If you have more than one, list them.</p>
                 <input
                   id="work_insurance"
@@ -556,7 +560,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             )}
             <RadioGroup
               name="move_timeline"
-              label="How soon are you looking to move into one of our homes?"
+              label={copy("apply.move_timeline")}
               options={MOVE_TIMELINE_OPTIONS}
               value={data.move_timeline}
               onChange={(v) => setField("move_timeline", v)}
@@ -567,7 +571,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
         {step === 2 && (
           <>
             <div className="field">
-              <label htmlFor="former_address">Most recent address</label>
+              <label htmlFor="former_address">{copy("apply.former_address")}</label>
               <textarea
                 id="former_address"
                 rows={2}
@@ -577,7 +581,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
               />
             </div>
             <div className="field">
-              <label htmlFor="former_contact">A contact at that address (name and phone)</label>
+              <label htmlFor="former_contact">{copy("apply.former_contact")}</label>
               <input
                 id="former_contact"
                 required
@@ -586,9 +590,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
               />
             </div>
             <div className="field">
-              <label htmlFor="living_with_others">
-                Are you applying for yourself only, or will others be living with you?
-              </label>
+              <label htmlFor="living_with_others">{copy("apply.household")}</label>
               <select
                 id="living_with_others"
                 required
@@ -617,7 +619,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             </div>
             {data.living_with_others && !isAllowedHousehold(data.living_with_others) ? (
               <div className="field onboarding-callout" style={{ borderColor: "var(--gold)" }}>
-                <p>Unfortunately we aren&apos;t the best fit for you.</p>
+                <p>{copy("apply.not_fit")}</p>
               </div>
             ) : null}
           </>
@@ -627,7 +629,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
           <>
             <YesNoExplain
               name="mobility_limitations"
-              label="Do you have any mobility issues?"
+              label={copy("apply.mobility")}
               value={data.mobility_limitations}
               explainValue={data.mobility_explanation}
               onChange={(v) => setField("mobility_limitations", v)}
@@ -635,8 +637,8 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             />
             <YesNoExplain
               name="mental_limitations"
-              label="Do you have a mental diagnosis?"
-              explainLabel="What mental diagnosis do you have? (Please list prescriptions as well)"
+              label={copy("apply.mental")}
+              explainLabel={copy("apply.mental_explain")}
               value={data.mental_limitations}
               explainValue={data.mental_explanation}
               onChange={(v) => {
@@ -654,7 +656,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
               <>
                 <RadioGroup
                   name="has_care_provider"
-                  label="Do you have a therapist or doctor?"
+                  label={copy("apply.care_provider")}
                   options={YES_NO}
                   value={data.has_care_provider}
                   onChange={(v) => {
@@ -669,7 +671,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
                 {data.has_care_provider === "Yes" && (
                   <>
                     <div className="field">
-                      <label htmlFor="care_provider_name">Therapist or doctor name</label>
+                      <label htmlFor="care_provider_name">{copy("apply.care_name")}</label>
                       <input
                         id="care_provider_name"
                         required
@@ -678,7 +680,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
                       />
                     </div>
                     <div className="field">
-                      <label htmlFor="care_provider_phone">Therapist or doctor phone number</label>
+                      <label htmlFor="care_provider_phone">{copy("apply.care_phone")}</label>
                       <input
                         id="care_provider_phone"
                         type="tel"
@@ -688,7 +690,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
                       />
                     </div>
                     <div className="field">
-                      <label htmlFor="care_provider_address">Therapist or doctor address</label>
+                      <label htmlFor="care_provider_address">{copy("apply.care_address")}</label>
                       <textarea
                         id="care_provider_address"
                         rows={2}
@@ -712,14 +714,14 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             />
             <RadioGroup
               name="medications_independent"
-              label="Do you manage medications independently?"
+              label={copy("apply.medications")}
               options={YES_NO}
               value={data.medications_independent}
               onChange={(v) => setField("medications_independent", v)}
             />
             <YesNoExplain
               name="medical_prescriptions"
-              label="Do you have any medical prescriptions/diagnosis?"
+              label={copy("apply.prescriptions")}
               value={data.medical_prescriptions}
               explainValue={data.medical_explanation}
               onChange={(v) => setField("medical_prescriptions", v)}
@@ -727,7 +729,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             />
             <RadioGroup
               name="memory_loss"
-              label="Have you ever been diagnosed with memory loss, dementia, Alzheimer’s disease, or another condition that affects your memory or ability to remember things?"
+              label={copy("apply.memory")}
               options={YES_NO}
               value={data.memory_loss}
               onChange={(v) => setField("memory_loss", v)}
@@ -739,7 +741,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
           <>
             <YesNoExplain
               name="crime_conviction"
-              label="Have you been convicted of a crime within the past 7 years?"
+              label={copy("apply.crime")}
               value={data.crime_conviction}
               explainValue={data.crime_explanation}
               onChange={(v) => setField("crime_conviction", v)}
@@ -747,7 +749,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             />
             <RadioGroup
               name="on_probation"
-              label="Are you on probation?"
+              label={copy("apply.probation")}
               options={YES_NO}
               value={data.on_probation}
               onChange={(v) => {
@@ -757,7 +759,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             />
             {data.on_probation === "Yes" && (
               <div className="field">
-                <label htmlFor="probation_years">If so, how many years remaining?</label>
+                <label htmlFor="probation_years">{copy("apply.probation_years")}</label>
                 <input
                   id="probation_years"
                   inputMode="decimal"
@@ -769,7 +771,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             )}
             <YesNoExplain
               name="substance_abuse_history"
-              label="Have you had a history of drug or alcohol abuse?"
+              label={copy("apply.substance")}
               value={data.substance_abuse_history}
               explainValue={data.substance_abuse_explanation}
               onChange={(v) => {
@@ -780,7 +782,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             />
             {data.substance_abuse_history === "Yes" && (
               <div className="field">
-                <label htmlFor="sober_length">How long have you been sober?</label>
+                <label htmlFor="sober_length">{copy("apply.sober_length")}</label>
                 <select
                   id="sober_length"
                   required
@@ -800,15 +802,13 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
           <>
             <RadioGroup
               name="drug_free_commitment"
-              label="Our home is a drug and alcohol free environment. All residents agree to a drug-free lifestyle as a condition of housing. Are you able to commit to that? Please note that random drug testing is part of the house rules, and you may be subject to it."
+              label={copy("apply.drug_free")}
               options={YES_NO}
               value={data.drug_free_commitment}
               onChange={(v) => setField("drug_free_commitment", v)}
             />
             <div className="field">
-              <label htmlFor="recovery_partner_name">
-                Studies show people who recover with community have a 50% higher chance of staying sober. Who do you know that you may want to do this with?
-              </label>
+              <label htmlFor="recovery_partner_name">{copy("apply.recovery")}</label>
               <input
                 id="recovery_partner_name"
                 required
@@ -847,54 +847,39 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
             </div>
             <RadioGroup
               name="value_understanding"
-              label="Do you understand that at just $26.60 a day, New Creation Living provides you a home with more value than any other housing solution/shelter? The average motel is $60 a night, which is $1,800 a month, not including all-inclusive options. Though homeless shelters are resourceful, they cost you safety, stability, and security. It is NOT a home. Are you willing to pay a flat bill $798 a month?"
+              label={copy("apply.value")}
               options={YES_NO}
               value={data.value_understanding}
               onChange={(v) => setField("value_understanding", v)}
             />
             <RadioGroup
               name="home_not_short_term"
-              label="Do you understand that this is a home and not short-term housing?"
+              label={copy("apply.home")}
               options={YES_NO}
               value={data.home_not_short_term}
               onChange={(v) => setField("home_not_short_term", v)}
             />
             <div className="field onboarding-callout roommate-privacy">
-              <p>
-                Our housing is roommate-style, meaning you will share a room with some other
-                residents. But sharing a room doesn&apos;t mean giving up your privacy.
-              </p>
-              <p>We take your safety, comfort, and personal space seriously. That&apos;s why we provide:</p>
-              <ul>
-                <li>Serious Resident Screening to help create a safe, respectful living environment.</li>
-                <li>Floor-to-Ceiling Privacy Dividers to give you your own personal space.</li>
-                <li>Personal Access Codes so each resident has their own personalized access.</li>
-                <li>Common-Area Security Cameras to help protect residents and discourage misconduct.</li>
-                <li>An On-Site House Manager to help maintain a safe, respectful home.</li>
-                <li>Anonymous Reporting so you can report concerns privately.</li>
-                <li>
-                  Paid Hotel Stays for additional privacy when you need a break. Our Bronze, Gold, and
-                  Platinum memberships may even offer monthly hotel stays.
-                </li>
-                <li>Personal Safes and Nightstands to help you secure and organize your belongings.</li>
-              </ul>
-              <p>
-                At New Creation Living, we believe affordable housing should still offer dignity,
-                privacy, and peace of mind. You deserve a place where you feel safe, respected, and
-                at home.
-              </p>
+              {copy("apply.roommate_intro")
+                .split("\n")
+                .filter((line) => line.trim())
+                .map((line) =>
+                  line.trim().startsWith("- ") ? (
+                    <p key={line}>{line.trim().slice(2)}</p>
+                  ) : (
+                    <p key={line}>{line}</p>
+                  )
+                )}
             </div>
             <RadioGroup
               name="roommate_commitment"
-              label="Roommate-style housing commitment"
+              label={copy("apply.roommate")}
               options={ROOMMATE_OPTIONS}
               value={data.roommate_commitment}
               onChange={(v) => setField("roommate_commitment", v)}
             />
             <div className="field">
-              <label htmlFor="change_six_months">
-                What is one thing you want to change in the next 6 months, and what is one step you&apos;ve already taken toward it?
-              </label>
+              <label htmlFor="change_six_months">{copy("apply.change")}</label>
               <textarea
                 id="change_six_months"
                 rows={4}
@@ -905,9 +890,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
               />
             </div>
             <div className="field">
-              <label htmlFor="first_seven_days">
-                What will you do in your first 7 days at NCL to move toward that goal?
-              </label>
+              <label htmlFor="first_seven_days">{copy("apply.first_week")}</label>
               <textarea
                 id="first_seven_days"
                 rows={4}

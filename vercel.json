@@ -3,6 +3,10 @@
     {
       "path": "/api/thrive/weekly-report",
       "schedule": "0 14 * * 1"
+    },
+    {
+      "path": "/api/house/reminders",
+      "schedule": "0 * * * *"
     }
   ]
 }
