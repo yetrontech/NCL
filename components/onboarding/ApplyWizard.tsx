@@ -326,9 +326,6 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
       <form onSubmit={handleContinue}>
         {step === 0 && (
           <>
-            <div className="field onboarding-callout" style={{ borderColor: "var(--gold)" }}>
-              <p>{copy("apply.verify")}</p>
-            </div>
             <label className="field" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
               <input
                 type="checkbox"

@@ -3,19 +3,26 @@
 import { useState } from "react";
 import { DiagnosisChecklist } from "@/components/onboarding/DiagnosisChecklist";
 import OnboardingShell from "@/components/onboarding/OnboardingShell";
-import { submitTourEval, type TourEvalContact } from "@/app/actions/tour-eval";
+import { submitTourEval, type TourEvalForm } from "@/app/actions/tour-eval";
 import { DIAGNOSIS_OTHER, listedDiagnosisError, parseListedDiagnoses } from "@/lib/listed-diagnoses";
 import { quickEvalSteps, stepDenies } from "@/lib/quick-eval";
+import { HOW_HEARD_OPTIONS } from "@/lib/residency-fields";
 
-const EMPTY_CONTACT: TourEvalContact = {
+const EMPTY_CONTACT: TourEvalForm = {
   firstName: "",
   lastName: "",
   email: "",
   phone: "",
   gender: "",
+  dateOfBirth: "",
+  howHeard: "",
+  howHeardOther: "",
+  referralName: "",
+  referralEmail: "",
+  referralPhone: "",
 };
 
-function contactError(contact: TourEvalContact) {
+function contactError(contact: TourEvalForm) {
   if (!contact.firstName.trim() || !contact.lastName.trim()) return "Enter your first and last name.";
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.email.trim())) return "Enter a valid email.";
   if (contact.phone.replace(/\D/g, "").length < 10) return "Enter a phone number.";
@@ -23,9 +30,33 @@ function contactError(contact: TourEvalContact) {
   return "";
 }
 
+function detailsError(contact: TourEvalForm) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(contact.dateOfBirth)) return "Enter a date of birth.";
+  const [year, month, day] = contact.dateOfBirth.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day ||
+    date > today ||
+    year < 1900
+  ) {
+    return "Enter a real date of birth.";
+  }
+  if (!(HOW_HEARD_OPTIONS as readonly string[]).includes(contact.howHeard)) return "Tell us how you found us.";
+  if (contact.howHeard === "Other" && !contact.howHeardOther.trim()) return "Tell us how you found us.";
+  if (!contact.referralName.trim()) return "Enter their name.";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.referralEmail.trim())) return "Enter their email.";
+  if (contact.referralPhone.replace(/\D/g, "").length < 10) return "Enter their phone number.";
+  return "";
+}
+
 export default function TourEvalWizard({ phone }: { phone: string }) {
-  const [contact, setContact] = useState<TourEvalContact>(EMPTY_CONTACT);
+  const [contact, setContact] = useState<TourEvalForm>(EMPTY_CONTACT);
   const [onContact, setOnContact] = useState(true);
+  const [onDetails, setOnDetails] = useState(false);
   const [stepId, setStepId] = useState("benefit");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
@@ -40,7 +71,7 @@ export default function TourEvalWizard({ phone }: { phone: string }) {
   const found = steps.findIndex((step) => step.id === stepId);
   const index = found === -1 ? 0 : found;
   const question = steps[index];
-  const totalSteps = 1 + Math.max(steps.length, 1);
+  const totalSteps = 2 + Math.max(steps.length, 1);
 
   async function finish(next: Record<string, string>) {
     setBusy(true);
@@ -207,6 +238,117 @@ export default function TourEvalWizard({ phone }: { phone: string }) {
               }
               setError("");
               setOnContact(false);
+              setOnDetails(true);
+            }}
+          >
+            Continue
+          </button>
+        </div>
+      </OnboardingShell>
+    );
+  }
+
+  if (onDetails) {
+    return (
+      <OnboardingShell title="A few more questions" subtitle="Tour evaluation" step={1} totalSteps={totalSteps}>
+        <div className="field">
+          <label htmlFor="eval-dob">Date of birth</label>
+          <input
+            id="eval-dob"
+            type="date"
+            value={contact.dateOfBirth}
+            onChange={(event) => setContact({ ...contact, dateOfBirth: event.target.value })}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="eval-source">How did you find us?</label>
+          <select
+            id="eval-source"
+            value={contact.howHeard}
+            onChange={(event) =>
+              setContact({
+                ...contact,
+                howHeard: event.target.value,
+                howHeardOther: event.target.value === "Other" ? contact.howHeardOther : "",
+              })
+            }
+          >
+            <option value="">Select one</option>
+            {HOW_HEARD_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+        {contact.howHeard === "Other" ? (
+          <div className="field">
+            <label htmlFor="eval-source-other">Please tell us how you found us</label>
+            <input
+              id="eval-source-other"
+              value={contact.howHeardOther}
+              placeholder="e.g. flyer, church, TikTok"
+              onChange={(event) => setContact({ ...contact, howHeardOther: event.target.value })}
+            />
+          </div>
+        ) : null}
+        <div className="field">
+          <label htmlFor="eval-referral-name">Who else in recovery do you know that would like to do this tour?</label>
+          <input
+            id="eval-referral-name"
+            value={contact.referralName}
+            placeholder="Their name"
+            onChange={(event) => setContact({ ...contact, referralName: event.target.value })}
+          />
+        </div>
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="eval-referral-email">Their email</label>
+            <input
+              id="eval-referral-email"
+              type="email"
+              value={contact.referralEmail}
+              onChange={(event) => setContact({ ...contact, referralEmail: event.target.value })}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="eval-referral-phone">Their phone</label>
+            <input
+              id="eval-referral-phone"
+              type="tel"
+              value={contact.referralPhone}
+              onChange={(event) => setContact({ ...contact, referralPhone: event.target.value })}
+            />
+          </div>
+        </div>
+        {error ? (
+          <div className="field onboarding-callout" style={{ borderColor: "var(--gold)" }}>
+            <p>{error}</p>
+          </div>
+        ) : null}
+        <div className="onboarding-nav">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              setError("");
+              setOnDetails(false);
+              setOnContact(true);
+            }}
+          >
+            Back
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              const message = detailsError(contact);
+              if (message) {
+                setError(message);
+                return;
+              }
+              setError("");
+              setOnDetails(false);
             }}
           >
             Continue
@@ -222,7 +364,7 @@ export default function TourEvalWizard({ phone }: { phone: string }) {
     <OnboardingShell
       title={question.prompt}
       subtitle="Tour evaluation"
-      step={1 + index}
+      step={2 + index}
       totalSteps={totalSteps}
     >
       {error ? (
@@ -254,7 +396,7 @@ export default function TourEvalWizard({ phone }: { phone: string }) {
             <button
               type="button"
               className="btn btn-ghost"
-              onClick={() => (index === 0 ? setOnContact(true) : goBack(steps[index - 1].id))}
+              onClick={() => (index === 0 ? setOnDetails(true) : goBack(steps[index - 1].id))}
             >
               Back
             </button>
@@ -304,7 +446,7 @@ export default function TourEvalWizard({ phone }: { phone: string }) {
             <button
               type="button"
               className="btn btn-ghost"
-              onClick={() => (index === 0 ? setOnContact(true) : goBack(steps[index - 1].id))}
+              onClick={() => (index === 0 ? setOnDetails(true) : goBack(steps[index - 1].id))}
             >
               Back
             </button>

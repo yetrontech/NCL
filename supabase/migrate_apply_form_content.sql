@@ -4,7 +4,6 @@
 insert into public.site_content (key, value, section, label, field_type, sort_order)
 values
   ('apply.ack', 'New Creation Living provides housing for sober living adults.', 'Application form', 'About you — Acknowledgement before the name', 'textarea', 2100),
-  ('apply.verify', 'We have systems to verify all information. Applicants who enter inaccurate or false information will automatically be denied and blocked.', 'Application form', 'About you — Accuracy notice', 'textarea', 2101),
   ('apply.first_name', 'First name', 'Application form', 'About you — First name', 'text', 2102),
   ('apply.last_name', 'Last name', 'Application form', 'About you — Last name', 'text', 2103),
   ('apply.phone', 'Phone number', 'Application form', 'About you — Phone', 'text', 2104),
@@ -66,3 +65,5 @@ At New Creation Living, we believe affordable housing should still offer dignity
   ('apply.change', 'What is one thing you want to change in the next 6 months, and what is one step you''ve already taken toward it?', 'Application form', 'Six month change', 'textarea', 2147),
   ('apply.first_week', 'What will you do in your first 7 days at NCL to move toward that goal?', 'Application form', 'First seven days', 'textarea', 2148)
 on conflict (key) do nothing;
+
+delete from public.site_content where key = 'apply.verify';

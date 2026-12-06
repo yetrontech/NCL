@@ -1487,14 +1487,6 @@ export const SITE_CONTENT_FIELDS: SiteContentField[] = [
     defaultValue: "New Creation Living provides housing for sober living adults.",
   },
   {
-    key: "apply.verify",
-    section: "Application form",
-    label: "About you — Accuracy notice",
-    type: "textarea",
-    defaultValue:
-      "We have systems to verify all information. Applicants who enter inaccurate or false information will automatically be denied and blocked.",
-  },
-  {
     key: "apply.first_name",
     section: "Application form",
     label: "About you — First name",

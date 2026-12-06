@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { DIAGNOSIS_OTHER, parseListedDiagnoses } from "@/lib/listed-diagnoses";
 import { notifyNewSubmission } from "@/lib/notify";
 import { isQuickEvalFit, isTourReward, quickEvalSteps, type QuickEvalStep } from "@/lib/quick-eval";
+import { HOW_HEARD_OPTIONS } from "@/lib/residency-fields";
 import { submitTourRequest } from "@/app/actions/forms";
 
 export type TourEvalContact = {
@@ -13,6 +14,17 @@ export type TourEvalContact = {
   phone: string;
   gender: string;
 };
+
+export type TourEvalDetails = {
+  dateOfBirth: string;
+  howHeard: string;
+  howHeardOther: string;
+  referralName: string;
+  referralEmail: string;
+  referralPhone: string;
+};
+
+export type TourEvalForm = TourEvalContact & TourEvalDetails;
 
 export type TourEvalScheduleInfo = TourEvalContact & {
   tourBooked: boolean;
@@ -31,6 +43,33 @@ function clip(value: string, max: number) {
   return value.trim().slice(0, max);
 }
 
+function validEmail(value: string) {
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
+}
+
+function formatDob(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return "";
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return "";
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (date > today || year < 1900) return "";
+  return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
+
+function sourceAnswer(contact: TourEvalDetails) {
+  if (!(HOW_HEARD_OPTIONS as readonly string[]).includes(contact.howHeard)) return "";
+  if (contact.howHeard === "Other") {
+    const detail = clip(contact.howHeardOther, 120);
+    return detail ? `Other: ${detail}` : "";
+  }
+  return contact.howHeard;
+}
+
 function readableAnswer(step: QuickEvalStep, value: string, answers: Record<string, string>) {
   if (!step.multi) return value;
   const note = (answers.diagnoses_other || "").trim();
@@ -47,7 +86,7 @@ function rpcMissing(message: string) {
 }
 
 export async function submitTourEval(
-  contact: TourEvalContact,
+  contact: TourEvalForm,
   answers: Record<string, string>
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const firstName = clip(contact.firstName || "", 80);
@@ -58,23 +97,46 @@ export async function submitTourEval(
   if (!firstName || !lastName || !email || !phone) {
     return { ok: false, error: "Please fill in your name, phone, and email." };
   }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (!validEmail(email)) {
     return { ok: false, error: "Enter a valid email." };
   }
   if (gender !== "Male" && gender !== "Female") {
     return { ok: false, error: "Select a gender." };
   }
+  const dob = formatDob(clip(contact.dateOfBirth || "", 10));
+  if (!dob) {
+    return { ok: false, error: "Enter a real date of birth." };
+  }
+  const source = sourceAnswer(contact);
+  if (!source) {
+    return { ok: false, error: "Tell us how you found us." };
+  }
+  const referralName = clip(contact.referralName || "", 120);
+  const referralEmail = clip(contact.referralEmail || "", 120).toLowerCase();
+  const referralPhone = clip(contact.referralPhone || "", 40);
+  if (!referralName || !validEmail(referralEmail) || referralPhone.replace(/\D/g, "").length < 10) {
+    return { ok: false, error: "Enter the name, email, and phone of someone else who would like a tour." };
+  }
   if (!isTourReward(answers.reward || "")) {
     return { ok: false, error: "Choose a reward." };
   }
 
-  const labeled = quickEvalSteps(answers)
-    .filter((step) => answers[step.id])
-    .map((step) => ({
-      id: step.id,
-      prompt: step.prompt,
-      answer: readableAnswer(step, answers[step.id], answers),
-    }));
+  const labeled = [
+    ...quickEvalSteps(answers)
+      .filter((step) => answers[step.id])
+      .map((step) => ({
+        id: step.id,
+        prompt: step.prompt,
+        answer: readableAnswer(step, answers[step.id], answers),
+      })),
+    { id: "dob", prompt: "Date of birth", answer: dob },
+    { id: "source", prompt: "How did you find us?", answer: source },
+    {
+      id: "referral",
+      prompt: "Who else in recovery do you know that would like to do this tour?",
+      answer: `${referralName} · ${referralEmail} · ${referralPhone}`,
+    },
+  ];
   if (labeled.length === 0) {
     return { ok: false, error: "Answer the questions, then send it again." };
   }
