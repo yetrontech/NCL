@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { submitApplication } from "@/app/actions/forms";
 import { useCopy } from "@/components/SiteContentProvider";
-import { trackGoogleAdsContactConversion } from "@/lib/google-ads";
+import { trackApplicationSubmitted, trackGoogleAdsContactConversion } from "@/lib/google-ads";
 import { trackMetaSubmitApplication } from "@/lib/meta-pixel";
 import {
   APPLYING_FOR_OPTIONS,
@@ -287,7 +287,14 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
 
     const result = await submitApplication(formData);
     if (result.ok) {
-      trackGoogleAdsContactConversion();
+      const lead = {
+        email: data.email,
+        phone: data.phone,
+        firstName: data.first_name,
+        lastName: data.last_name,
+      };
+      trackGoogleAdsContactConversion(lead);
+      trackApplicationSubmitted(lead);
       trackMetaSubmitApplication();
       setStatus("success");
     } else {

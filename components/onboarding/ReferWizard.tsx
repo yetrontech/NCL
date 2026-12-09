@@ -250,7 +250,11 @@ export default function ReferWizard() {
 
     const result = await submitReferral(formData);
     if (result.ok) {
-      trackGoogleAdsContactConversion();
+      trackGoogleAdsContactConversion({
+        email: data.email,
+        phone: data.phone,
+        firstName: data.referrer_name,
+      });
       trackMetaLead("Referral");
       setStatus("success");
     } else {

@@ -110,7 +110,16 @@ export default function TourModal({
 
     const result = await submitTourRequest(data);
     if (result.ok) {
-      trackGoogleAdsContactConversion();
+      const field = (key: string) => {
+        const value = data.get(key);
+        return typeof value === "string" ? value : "";
+      };
+      trackGoogleAdsContactConversion({
+        email: field("tour-email"),
+        phone: field("tour-phone"),
+        firstName: field("tour-first"),
+        lastName: field("tour-last"),
+      });
       trackMetaSchedule();
       setBookedLabel(date && time ? `${formatDate(date)} at ${formatSlot(time)}` : null);
       setStatus("success");

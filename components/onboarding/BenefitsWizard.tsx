@@ -94,7 +94,12 @@ export default function BenefitsWizard() {
 
     const result = await submitBenefitsScreening(formData);
     if (result.ok) {
-      trackGoogleAdsContactConversion();
+      trackGoogleAdsContactConversion({
+        email: data["ben-email"],
+        phone: data["ben-phone"],
+        firstName: data["ben-first"],
+        lastName: data["ben-last"],
+      });
       trackMetaLead("Benefits screening");
       setStatus("success");
     } else {
