@@ -116,6 +116,7 @@ export default function ScheduleMoveInRequest({
   const [month, setMonth] = useState(firstDate.slice(0, 7));
   const [date, setDate] = useState(firstDate);
   const [time, setTime] = useState("10:00");
+  const [obstacles, setObstacles] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -154,7 +155,7 @@ export default function ScheduleMoveInRequest({
         event.preventDefault();
         setError(null);
         startTransition(async () => {
-          const result = await requestMoveInSlot(token, date, time);
+          const result = await requestMoveInSlot(token, date, time, obstacles);
           if (!result.ok) {
             setError(result.error);
             return;
@@ -234,6 +235,19 @@ export default function ScheduleMoveInRequest({
           );
         })}
       </div>
+
+      <label className="field" htmlFor="move-in-obstacles">
+        Is anything going to get in the way of you moving in?
+        <textarea
+          id="move-in-obstacles"
+          required
+          maxLength={500}
+          rows={3}
+          value={obstacles}
+          placeholder="Type None if nothing is in the way."
+          onChange={(event) => setObstacles(event.target.value)}
+        />
+      </label>
 
       {error ? <p className="schedule-error">{error}</p> : null}
 

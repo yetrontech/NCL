@@ -1807,9 +1807,12 @@
       inset: 0;
       z-index: 999;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      padding: 20px;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.3s ease, visibility 0.3s ease;
@@ -1821,7 +1824,7 @@
     }
 
     .form-modal-backdrop {
-      position: absolute;
+      position: fixed;
       inset: 0;
       background: rgba(19, 31, 69, 0.75);
       backdrop-filter: blur(8px);
@@ -1831,6 +1834,8 @@
       position: relative;
       width: 100%;
       max-width: 520px;
+      margin: auto;
+      min-height: 0;
       background: white;
       border-radius: 18px;
       padding: 38px;
@@ -1839,8 +1844,17 @@
       z-index: 2;
       transform: scale(0.95);
       transition: transform 0.3s ease;
-      max-height: calc(100vh - 40px);
-      overflow-y: auto;
+    }
+
+    @media (max-width: 640px) {
+      .form-modal-dialog {
+        padding: 28px 18px 22px;
+      }
+
+      .form-modal-dialog .field input,
+      .form-modal-dialog .field select {
+        font-size: 16px;
+      }
     }
 
     .form-modal.open .form-modal-dialog {
@@ -2865,7 +2879,8 @@
       transform: translateY(0);
     }
 
-    body.gallery-open .back-to-top {
+    body.gallery-open .back-to-top,
+    body.tour-open .back-to-top {
       display: none;
     }
 

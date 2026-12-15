@@ -1024,6 +1024,21 @@ export async function notifyMoveInDate(input: {
   });
 }
 
+export async function notifyMoveInReminder(input: {
+  firstName: string;
+  email: string;
+  subject: string;
+  message: string;
+}): Promise<void> {
+  const to = input.email.trim();
+  if (!to || !isValidEmailAddress(to)) return;
+  const name = input.firstName.trim() || "there";
+  const paragraphs = [`Hi ${name},`, input.message, `If anything changes, call us at ${SUPPORT_PHONE}.`];
+  const text = [...paragraphs, "", "— New Creation Living"].join("\n\n");
+  const html = wrapUserEmailHtml(paragraphs);
+  await sendApplicantMail({ to, subject: input.subject, text, html });
+}
+
 export async function notifyTourDate(input: {
   firstName: string;
   email: string | null | undefined;

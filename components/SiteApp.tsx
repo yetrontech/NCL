@@ -16,6 +16,7 @@ import LocationsPage from "@/components/pages/LocationsPage";
 import FaqPage from "@/components/pages/FaqPage";
 import { SiteContentProvider } from "@/components/SiteContentProvider";
 import OfferPopup from "@/components/OfferPopup";
+import TourModal from "@/components/TourModal";
 import { OFFERS_PAUSED } from "@/lib/offers-paused";
 import type { SiteContentMap } from "@/lib/site-content";
 
@@ -28,6 +29,7 @@ export default function SiteApp({
 }) {
   const [videoOpen, setVideoOpen] = useState(false);
   const [galleryId, setGalleryId] = useState<LocationGalleryId | null>(null);
+  const [tourOpen, setTourOpen] = useState(false);
 
   return (
     <SiteContentProvider content={content}>
@@ -38,10 +40,10 @@ export default function SiteApp({
       <Header />
 
       <main id="main">
-        <HomePage bedsRemaining={bedsRemaining} />
+        <HomePage bedsRemaining={bedsRemaining} onScheduleTour={() => setTourOpen(true)} />
         <AboutPage />
         <LifePage />
-        <ReferralPage />
+        <ReferralPage onScheduleTour={() => setTourOpen(true)} />
         <BenefitsPage />
         <LocationsPage
           onWatchVideo={() => setVideoOpen(true)}
@@ -53,6 +55,7 @@ export default function SiteApp({
       <Footer />
 
       <VideoModal open={videoOpen} onClose={() => setVideoOpen(false)} />
+      <TourModal open={tourOpen} onClose={() => setTourOpen(false)} />
       <LocationGalleryModal galleryId={galleryId} onClose={() => setGalleryId(null)} />
 
       <BackToTop />

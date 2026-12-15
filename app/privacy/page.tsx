@@ -20,7 +20,7 @@ export default async function PrivacyPage() {
   const tagline = content["brand.tagline"] || "From Benefits to Belonging";
 
   return (
-    <LegalPage title="Privacy Policy" tagline={tagline} updated="October 19, 2026">
+    <LegalPage title="Privacy Policy" tagline={tagline} updated="December 9, 2026">
       <p>
         New Creation Living provides structured, all-inclusive housing for independent
         adults on fixed government income in Metro Atlanta and Middle Georgia. We also
@@ -201,13 +201,18 @@ export default async function PrivacyPage() {
       <p>The app stores and shows:</p>
       <ul>
         <li>Name, phone, email, date of birth, and gender from the housing file</li>
+        <li>A profile photo, if you choose one from your photo library</li>
         <li>
           Health and housing answers already on an application, including mental
           diagnosis, medical diagnosis, medications, substance history, and criminal
           history, and probation, for the owner, administrators, and the assigned house manager
         </li>
         <li>Safety tags and custom tags drawn from those answers</li>
-        <li>Points, notes, complaints, anonymous help requests, and house announcements</li>
+        <li>Points, notes, complaints, anonymous help requests, house announcements, and staff messages</li>
+        <li>
+          Community posts and comments, which other residents can see, plus a sobriety
+          date and substance name if a resident chooses to track sobriety
+        </li>
         <li>
           Workout: current weight, goal weight, daily calories, and a weekly weight.
           Only that resident sees these. The calorie number is a house starting point,
@@ -284,6 +289,11 @@ export default async function PrivacyPage() {
         health details, account numbers, or passwords into the coach. Coach replies are
         general guidance, not financial, legal, or tax advice.
       </p>
+      <p>
+        Thrive can link to a bank or card company so a resident can apply on that
+        company&apos;s website. NCL may earn a referral from that link. The application
+        and any decision happen on the other company&apos;s site, not in the house app.
+      </p>
 
       <p>
         You can close your own house login inside the app under Delete my login.
@@ -292,8 +302,9 @@ export default async function PrivacyPage() {
         Email us if you want those reviewed for deletion.
       </p>
       <p>
-        Complaints and announcements can be reported in the app. Staff can remove a
-        complaint and can block someone from posting. Write to{" "}
+        Complaints, announcements, staff messages, and Community posts and comments
+        can be reported in the app. Staff can remove a complaint or a Community post
+        and can block someone from posting. Write to{" "}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or call{" "}
         <a href="tel:+14047312371">{CONTACT_PHONE}</a> about a privacy or content
         concern.

@@ -142,7 +142,8 @@ export async function loadScheduleLink(token: string): Promise<ScheduleLinkInfo>
 export async function submitMoveInRequest(
   token: string,
   date: string,
-  time: string
+  time: string,
+  obstacles: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!isScheduleToken(token)) {
     return { ok: false, error: "This link is no longer open." };
@@ -152,6 +153,7 @@ export async function submitMoveInRequest(
       p_token: token.trim().toLowerCase(),
       p_date: date,
       p_time: time,
+      p_obstacles: obstacles.trim().slice(0, 500),
     });
     if (error) {
       const missing =

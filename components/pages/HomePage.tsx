@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 // import Link from "next/link";
 import BedCount from "@/components/BedCount";
-import { scrollToId, scrollToSection } from "@/lib/scroll";
+import { scrollToId } from "@/lib/scroll";
 import { useCopy, useCopyList } from "@/components/SiteContentProvider";
 
 const HERO_SLIDES = [
@@ -21,7 +21,13 @@ function CheckIcon() {
   );
 }
 
-export default function HomePage({ bedsRemaining }: { bedsRemaining: number | null }) {
+export default function HomePage({
+  bedsRemaining,
+  onScheduleTour,
+}: {
+  bedsRemaining: number | null;
+  onScheduleTour: () => void;
+}) {
   const copy = useCopy();
   const copyList = useCopyList();
   const [activeSlide, setActiveSlide] = useState(0);
@@ -36,14 +42,6 @@ export default function HomePage({ bedsRemaining }: { bedsRemaining: number | nu
     }, 5000);
     return () => clearInterval(timer);
   }, []);
-
-  const handleScheduleTour = () => {
-    scrollToSection("referral");
-    setTimeout(() => {
-      const el = document.getElementById("schedule-tour");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }, 200);
-  };
 
   return (
     <div className="page" id="page-home">
@@ -107,7 +105,7 @@ export default function HomePage({ bedsRemaining }: { bedsRemaining: number | nu
               <button className="btn btn-primary" onClick={() => scrollToId("apply-options")}>
                 {copy("home.hero.cta_residency")}
               </button>
-              <button className="btn btn-ghost" onClick={handleScheduleTour}>
+              <button className="btn btn-ghost" type="button" onClick={onScheduleTour}>
                 {copy("home.hero.cta_tour")}
               </button>
             </div>

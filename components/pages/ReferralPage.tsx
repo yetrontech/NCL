@@ -1,14 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import TourModal from "@/components/TourModal";
 import { useCopy, useCopyList } from "@/components/SiteContentProvider";
 
-export default function ReferralPage() {
+export default function ReferralPage({ onScheduleTour }: { onScheduleTour: () => void }) {
   const copy = useCopy();
   const copyList = useCopyList();
-  const [tourOpen, setTourOpen] = useState(false);
   const afterItems = copyList("residency.after.items");
   const acceptItems = copyList("residency.accept.items");
 
@@ -114,7 +111,7 @@ export default function ReferralPage() {
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  onClick={() => setTourOpen(true)}
+                  onClick={onScheduleTour}
                   style={{
                     fontSize: "1.05rem",
                     padding: "16px 30px",
@@ -130,8 +127,6 @@ export default function ReferralPage() {
               </div>
             </div>
           </div>
-
-          <TourModal open={tourOpen} onClose={() => setTourOpen(false)} />
 
           <div className="split equal-cards" style={{ marginBottom: 36 }}>
             <div className="info-card">
