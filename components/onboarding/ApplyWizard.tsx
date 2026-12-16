@@ -330,18 +330,22 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
       step={step}
       totalSteps={STEPS.length}
     >
-      <form onSubmit={handleContinue}>
+      <form noValidate onSubmit={handleContinue}>
         {step === 0 && (
           <>
-            <label className="field" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+            <label className={`ack-check${error && !ack ? " ack-check--missing" : ""}`}>
               <input
                 type="checkbox"
                 checked={ack}
-                onChange={(event) => setAck(event.target.checked)}
-                required
-                style={{ marginTop: 4 }}
+                onChange={(event) => {
+                  setAck(event.target.checked);
+                  if (event.target.checked) setError("");
+                }}
+                aria-required="true"
               />
-              <span>{copy("apply.ack")}</span>
+              <span>
+                <strong>I acknowledge</strong> that {copy("apply.ack")}
+              </span>
             </label>
             <div className="field-row">
               <div className="field">

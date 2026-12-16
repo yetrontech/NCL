@@ -3153,6 +3153,42 @@
       box-shadow: var(--shadow);
     }
 
+    .ack-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--cream);
+      color: var(--charcoal);
+      font-size: 1rem;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .ack-check input {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      flex: 0 0 auto;
+      accent-color: var(--navy);
+    }
+
+    .ack-check:has(input:checked) {
+      border-color: var(--navy);
+      background: white;
+    }
+
+    .ack-check--missing {
+      border-color: #C0392B;
+    }
+
+    .ack-check strong {
+      color: var(--navy);
+    }
+
     .onboarding-progress {
       margin-bottom: 28px;
     }
