@@ -1484,7 +1484,8 @@ export const SITE_CONTENT_FIELDS: SiteContentField[] = [
     section: "Application form",
     label: "About you — Acknowledgement before the name",
     type: "textarea",
-    defaultValue: "New Creation Living provides housing for sober living adults.",
+    defaultValue:
+      "New Creation Living provides housing for sober living adults. I am in recovery for alcohol or substance abuse.",
   },
   {
     key: "apply.first_name",

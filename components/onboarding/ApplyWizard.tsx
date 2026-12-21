@@ -25,6 +25,14 @@ import { NavButtons, RadioGroup, YesNoExplain } from "./FieldHelpers";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
+const RECOVERY_ACK = "I am in recovery for alcohol or substance abuse.";
+
+function acknowledgementCopy(value: string) {
+  const text = value.trim();
+  if (text.includes(RECOVERY_ACK)) return text;
+  return `${text.replace(/\.?\s*$/, "")}. ${RECOVERY_ACK}`;
+}
+
 const STEPS = [
   "About you",
   "Benefits & timing",
@@ -344,7 +352,7 @@ export default function ApplyWizard({ promoCode }: { promoCode?: string }) {
                 aria-required="true"
               />
               <span>
-                <strong>I acknowledge</strong> that {copy("apply.ack")}
+                <strong>I acknowledge</strong> that {acknowledgementCopy(copy("apply.ack"))}
               </span>
             </label>
             <div className="field-row">

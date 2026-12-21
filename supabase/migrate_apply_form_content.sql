@@ -3,7 +3,7 @@
 
 insert into public.site_content (key, value, section, label, field_type, sort_order)
 values
-  ('apply.ack', 'New Creation Living provides housing for sober living adults.', 'Application form', 'About you — Acknowledgement before the name', 'textarea', 2100),
+  ('apply.ack', 'New Creation Living provides housing for sober living adults. I am in recovery for alcohol or substance abuse.', 'Application form', 'About you — Acknowledgement before the name', 'textarea', 2100),
   ('apply.first_name', 'First name', 'Application form', 'About you — First name', 'text', 2102),
   ('apply.last_name', 'Last name', 'Application form', 'About you — Last name', 'text', 2103),
   ('apply.phone', 'Phone number', 'Application form', 'About you — Phone', 'text', 2104),
