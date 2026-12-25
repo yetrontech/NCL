@@ -6,6 +6,7 @@ import { loadSiteContent } from "@/lib/site-content-server";
 export const metadata: Metadata = {
   title: "Apply for Residency — New Creation Living",
   description: "Apply for structured independent living at New Creation Living.",
+  alternates: { canonical: "/apply" },
 };
 
 export const revalidate = 30;

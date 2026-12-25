@@ -79,7 +79,11 @@ export default function GuideSignup({ bedsRemaining }: { bedsRemaining: number |
             </div>
           ) : (
             <form onSubmit={onSubmit}>
+              <label className="visually-hidden" htmlFor="guide-email">
+                Your email address
+              </label>
               <input
+                id="guide-email"
                 type="email"
                 name="email"
                 placeholder="Your email address"

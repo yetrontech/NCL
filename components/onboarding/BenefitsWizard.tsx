@@ -123,9 +123,9 @@ export default function BenefitsWizard() {
           </svg>
           <h4>Thank you</h4>
           <p>We will be in touch within 72 hours. For anything urgent, call (404) 731-2371.</p>
-          <a href="/#page-benefits" className="btn btn-primary" style={{ marginTop: 20 }}>
+          <Link href="/#page-benefits" className="btn btn-primary" style={{ marginTop: 20 }}>
             Back to site
-          </a>
+          </Link>
         </div>
       </OnboardingShell>
     );

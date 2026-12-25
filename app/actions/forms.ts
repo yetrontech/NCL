@@ -15,6 +15,20 @@ import {
 import { ensureReviewTask } from "@/lib/staff-tasks";
 import { DIAGNOSIS_OTHER, listedDiagnosesFromRaw, withOtherDiagnosisNote } from "@/lib/listed-diagnoses";
 import { isAllowedHousehold } from "@/lib/quick-eval";
+import { limitPublicAction, rateLimitMessage } from "@/lib/request-guards";
+
+const FORM_RATE = { limit: 8, windowMs: 60 * 60 * 1000 } as const;
+
+async function guardFormSubmit(
+  action: string,
+  email?: string | null
+): Promise<{ ok: false; error: string } | null> {
+  const limited = await limitPublicAction(action, { ...FORM_RATE, email });
+  if (!limited.ok) {
+    return { ok: false, error: rateLimitMessage(limited.retryAfterSec) };
+  }
+  return null;
+}
 
 function isAllowed(value: string, options: readonly string[]) {
   return options.includes(value);
@@ -204,6 +218,9 @@ function applicationDiagnoses(formData: FormData): { labels: string[]; error: st
 }
 
 export async function submitApplication(formData: FormData): Promise<FormActionResult> {
+  const blocked = await guardFormSubmit("application", text(formData, "email"));
+  if (blocked) return blocked;
+
   const income_source = text(formData, "income_source");
   const how_heard_other = text(formData, "how_heard_other");
   const followUp = intakeFollowUp(formData, text(formData, "benefit_type"));
@@ -534,6 +551,9 @@ export async function submitApplication(formData: FormData): Promise<FormActionR
 }
 
 export async function submitReferral(formData: FormData): Promise<FormActionResult> {
+  const blocked = await guardFormSubmit("referral", text(formData, "email"));
+  if (blocked) return blocked;
+
   const income_source = text(formData, "income_source");
   const how_heard_other = text(formData, "how_heard_other");
   const followUp = intakeFollowUp(formData, text(formData, "benefit_type"));
@@ -826,6 +846,9 @@ export async function submitTourRequest(formData: FormData): Promise<FormActionR
   const tour_time = text(formData, "tour-time");
   const tour_gift = text(formData, "tour-gift");
 
+  const blocked = await guardFormSubmit("tour", email);
+  if (blocked) return blocked;
+
   if (!first_name || !last_name || !phone || !email || !preferred_date || !gender || !tour_time) {
     return { ok: false, error: "Please fill in all required fields." };
   }
@@ -925,6 +948,9 @@ export async function submitBenefitsScreening(
   const ss_work_history = text(formData, "ben-ss-history");
   const last_worked = text(formData, "ben-last-worked");
   const monthly_income_assets = text(formData, "ben-income-assets");
+
+  const blocked = await guardFormSubmit("benefits", email);
+  if (blocked) return blocked;
 
   if (
     !first_name ||
