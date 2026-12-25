@@ -6,6 +6,7 @@ import { loadSiteContent } from "@/lib/site-content-server";
 export const metadata: Metadata = {
   title: "Refer Someone — New Creation Living",
   description: "Refer someone for structured independent living at New Creation Living.",
+  alternates: { canonical: "/refer" },
 };
 
 export const revalidate = 30;

@@ -79,3 +79,13 @@ Owner push uses the Expo push service. The token table and the secret-gated look
 npm run build
 npm start
 ```
+
+```bash
+npm run lint
+npm run typecheck
+```
+
+## Ops notes (security / clicks)
+
+- Run [`supabase/migrate_site_clicks_anon_insert.sql`](supabase/migrate_site_clicks_anon_insert.sql) in the Supabase SQL Editor so `/api/clicks` can insert with the anon key (no service role).
+- Public forms and free-guide email are rate-limited per IP (and email when present). Limits are best-effort on serverless warm instances and paired with same-origin checks on `/api/clicks`.

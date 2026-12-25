@@ -1,16 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
-// import Link from "next/link";
 import BedCount from "@/components/BedCount";
 import { scrollToId } from "@/lib/scroll";
 import { useCopy, useCopyList } from "@/components/SiteContentProvider";
 
 const HERO_SLIDES = [
-  "/img/IhmE7JRA.jpeg",
-  "/img/s4HJJoUA.jpeg",
-  "/img/y4YPXGDQ.jpeg",
-  "/img/zY7wDXjw.jpeg",
+  { src: "/img/IhmE7JRA.jpeg", alt: "Warm furnished living space at New Creation Living" },
+  { src: "/img/s4HJJoUA.jpeg", alt: "Shared home interior with natural light" },
+  { src: "/img/y4YPXGDQ.jpeg", alt: "Comfortable seating area in an NCL home" },
+  { src: "/img/zY7wDXjw.jpeg", alt: "Kitchen and living area in an NCL residence" },
 ];
 
 function CheckIcon() {
@@ -47,12 +47,20 @@ export default function HomePage({
     <div className="page" id="page-home">
       <section className="hero">
         <div className="hero-slides">
-          {HERO_SLIDES.map((src, index) => (
+          {HERO_SLIDES.map((slide, index) => (
             <div
-              key={src}
+              key={slide.src}
               className={`hero-slide${index === activeSlide ? " active" : ""}`}
-              style={{ backgroundImage: `url('${src}')` }}
-            ></div>
+            >
+              <Image
+                src={slide.src}
+                alt={slide.alt}
+                fill
+                sizes="100vw"
+                priority={index === 0}
+                style={{ objectFit: "cover" }}
+              />
+            </div>
           ))}
         </div>
         <div className="hero-overlay"></div>
@@ -223,10 +231,13 @@ export default function HomePage({
 
             <div className="philosophy-image-container">
               <div className="philosophy-image-wrapper">
-                <img
+                <Image
                   src="/img/MaLg3QiA.jpeg"
                   alt="High-end home interior with warm light and staged furniture"
                   className="philosophy-img"
+                  width={1200}
+                  height={900}
+                  sizes="(max-width: 900px) 100vw, 520px"
                 />
                 <div className="philosophy-image-badge">
                   <div className="badge-icon">

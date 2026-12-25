@@ -38,5 +38,6 @@ function recordSiteClick(key: SiteClickKey) {
     headers: { "content-type": "application/json" },
     body,
     keepalive: true,
+    credentials: "same-origin",
   }).catch(() => undefined);
 }

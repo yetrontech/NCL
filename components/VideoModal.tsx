@@ -29,6 +29,7 @@ export default function VideoModal({
       className={`video-modal${open ? " open" : ""}`}
       aria-hidden={!open}
       role="dialog"
+      aria-modal="true"
       aria-label="Location Video Tour"
     >
       <div className="video-modal-backdrop" onClick={onClose}></div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   LOCATION_GALLERIES,
@@ -24,14 +25,6 @@ export default function LocationGalleryModal({
   useEffect(() => {
     setIndex(0);
   }, [galleryId]);
-
-  useEffect(() => {
-    if (!gallery) return;
-
-    const next = gallery.photos[(index + 1) % gallery.photos.length];
-    const preload = new Image();
-    preload.src = next.src;
-  }, [gallery, index]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -95,7 +88,16 @@ export default function LocationGalleryModal({
             if (delta > 40) goTo(index - 1);
           }}
         >
-          <img key={photo.src} src={photo.src} alt={photo.alt} />
+          <Image
+            key={photo.src}
+            src={photo.src}
+            alt={photo.alt}
+            width={1600}
+            height={1200}
+            sizes="(max-width: 900px) 100vw, 900px"
+            className="gallery-photo"
+            priority={index === 0}
+          />
           {photoCount > 1 ? (
             <>
               <button

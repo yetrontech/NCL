@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Benefits Screening — New Creation Living",
   description:
     "Free eligibility screening for SSI, SSDI, or VA Pension with New Creation Living.",
+  alternates: { canonical: "/benefits" },
 };
 
 export const revalidate = 30;

@@ -280,9 +280,9 @@ export default function ReferWizard() {
           <p>
             Our team will follow up shortly. For anything urgent, call (404) 731-2371.
           </p>
-          <a href="/#apply-options" className="btn btn-primary" style={{ marginTop: 20 }}>
+          <Link href="/#apply-options" className="btn btn-primary" style={{ marginTop: 20 }}>
             Back to site
-          </a>
+          </Link>
         </div>
       </OnboardingShell>
     );

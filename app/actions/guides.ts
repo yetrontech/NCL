@@ -1,6 +1,7 @@
 "use server";
 
 import { isValidEmailAddress, sendFreeGuidesEmail } from "@/lib/notify";
+import { limitPublicAction, rateLimitMessage } from "@/lib/request-guards";
 
 export type GuideActionResult = { ok: true } | { ok: false; error: string };
 
@@ -8,6 +9,15 @@ export async function sendFreeGuides(formData: FormData): Promise<GuideActionRes
   const email = String(formData.get("email") || "").trim();
   if (!isValidEmailAddress(email)) {
     return { ok: false, error: "Please enter a valid email address." };
+  }
+
+  const limited = await limitPublicAction("free-guides", {
+    limit: 5,
+    windowMs: 60 * 60 * 1000,
+    email,
+  });
+  if (!limited.ok) {
+    return { ok: false, error: rateLimitMessage(limited.retryAfterSec) };
   }
 
   try {

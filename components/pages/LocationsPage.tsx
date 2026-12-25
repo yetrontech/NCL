@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { scrollToId } from "@/lib/scroll";
 import { useCopy, useCopyList } from "@/components/SiteContentProvider";
 import {
@@ -31,9 +32,12 @@ export default function LocationsPage({
 
           <div className="loc-card">
             <div className="loc-photo">
-              <img
+              <Image
                 src="/img/south-fulton.jpeg"
                 alt="South Fulton location property"
+                width={1024}
+                height={570}
+                sizes="(max-width: 900px) 100vw, 480px"
               />
             </div>
             <div className="loc-body">
@@ -75,9 +79,12 @@ export default function LocationsPage({
 
           <div className="loc-card">
             <div className="loc-photo">
-              <img
-                src="/img/locations/beltline/atlanta-beltline.png"
+              <Image
+                src="/img/locations/beltline/atlanta-beltline.webp"
                 alt="Atlanta BeltLine Access location"
+                width={1448}
+                height={1086}
+                sizes="(max-width: 900px) 100vw, 480px"
               />
             </div>
             <div className="loc-body">

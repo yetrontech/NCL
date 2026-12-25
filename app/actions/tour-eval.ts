@@ -6,6 +6,7 @@ import { notifyNewSubmission } from "@/lib/notify";
 import { isQuickEvalFit, isTourReward, quickEvalSteps, type QuickEvalStep } from "@/lib/quick-eval";
 import { HOW_HEARD_OPTIONS } from "@/lib/residency-fields";
 import { submitTourRequest } from "@/app/actions/forms";
+import { limitPublicAction, rateLimitMessage } from "@/lib/request-guards";
 
 export type TourEvalContact = {
   firstName: string;
@@ -94,6 +95,16 @@ export async function submitTourEval(
   const email = clip(contact.email || "", 120).toLowerCase();
   const phone = clip(contact.phone || "", 40);
   const gender = clip(contact.gender || "", 20);
+
+  const limited = await limitPublicAction("tour-eval", {
+    limit: 8,
+    windowMs: 60 * 60 * 1000,
+    email,
+  });
+  if (!limited.ok) {
+    return { ok: false, error: rateLimitMessage(limited.retryAfterSec) };
+  }
+
   if (!firstName || !lastName || !email || !phone) {
     return { ok: false, error: "Please fill in your name, phone, and email." };
   }
